@@ -141,10 +141,10 @@ test('brand database is the 6 documented brands with 150 entries', () => {
   assert.equal(entries, 150);
 });
 
-test('app has 9 tabs', () => {
+test('app has 10 tabs', () => {
   const labels = [...source.matchAll(/fullLabel: '([^']+)'/g)].map((m) => m[1]);
   assert.deepEqual(labels, [
-    'Mixing Recipes', 'Artist Palettes', 'All Colors', 'By Brand',
+    'Mixing Recipes', 'Mixing Lab', 'Artist Palettes', 'All Colors', 'By Brand',
     'Theme Palettes', 'Brush Guide', 'Paper & Canvas', 'Brush Strokes',
     'Activity Sheet',
   ]);
@@ -159,7 +159,7 @@ test('README counts match the data', () => {
   assert.ok(readme.includes(`${allColors.length} colors`));
   assert.ok(readme.includes(`${allColors.filter((c) => c.code).length} of them carry Color Index`));
   assert.ok(readme.includes(`${allMixes.length} mixing recipes`));
-  assert.ok(readme.includes('9 tabs'));
+  assert.ok(readme.includes('10 tabs'));
   for (const brand of Object.keys(brandData)) {
     assert.ok(readme.includes(brand), `README missing brand ${brand}`);
   }
@@ -169,7 +169,7 @@ test('CLAUDE.md counts match the data', () => {
   assert.ok(claudeMd.includes(`${allColors.length} colors in 10 categories`));
   assert.ok(claudeMd.includes(`${allColors.filter((c) => c.code).length} carry Color Index`));
   assert.ok(claudeMd.includes(`${allMixes.length} mixing recipes across 11 categories`));
-  assert.ok(claudeMd.includes('9 tabs'));
+  assert.ok(claudeMd.includes('10 tabs'));
 });
 
 test('docs do not repeat the old inflated claims', () => {

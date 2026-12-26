@@ -17,7 +17,7 @@
 
 ## What is Palette Lab?
 
-Palette Lab is an interactive color mixing reference for artists of all skill levels — mixing recipes, artist palettes, a searchable color database, brand product codes, and brush/paper/canvas guides in 9 tabs.
+Palette Lab is an interactive color mixing reference for artists of all skill levels — mixing recipes, artist palettes, a searchable color database, brand product codes, and brush/paper/canvas guides in 10 tabs.
 
 **Live Demo:** https://color-mix-three.vercel.app
 
@@ -50,11 +50,12 @@ Palette Lab is an interactive color mixing reference for artists of all skill le
 
 ## Views
 
-The app has 9 tabs:
+The app has 10 tabs:
 
 | Tab | Description |
 |------|-------------|
 | **Mixing Recipes** | Color wheel, quick reference, warm/cool guide, and all 77 mixing recipes |
+| **Mixing Lab** | Mix two pigments three ways — RGB vs OKLab vs Kubelka-Munk — and see why paint mixing is subtractive |
 | **Artist Palettes** | 8 artist palettes with reference paintings and tips |
 | **All Colors** | Browse all 222 colors organized by category |
 | **By Brand** | Product codes for 6 paint brands |
