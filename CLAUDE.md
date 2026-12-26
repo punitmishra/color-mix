@@ -18,7 +18,7 @@ React + Vite + Tailwind CSS v4 web app for artists: color mixing recipes, artist
 
 - [x] 222 colors in 10 categories; 113 carry Color Index pigment codes, 109 are generic color names
 - [x] 77 mixing recipes across 11 categories; result swatches are illustrative approximations, labeled as such in the UI — not measured mixes
-- [x] 10 tabs: Mixing Recipes, Mixing Lab, Artist Palettes, All Colors, By Brand, Theme Palettes, Brush Guide, Paper & Canvas, Brush Strokes, Activity Sheet
+- [x] 9 tabs: Mixing Recipes, Artist Palettes, All Colors, By Brand, Theme Palettes, Brush Guide, Paper & Canvas, Brush Strokes, Activity Sheet
 - [x] 8 artist palettes (Bob Ross 12, Van Gogh 12, Monet 11, Vermeer 11, Rembrandt 11, O'Keeffe 12, Zorn 4, Split Primary 8 colors)
 - [x] 8 theme palettes; 8 brush shapes; 7 brush hair types; 6 paper types; 4 canvas types
 - [x] Brand product codes: 6 brands (Winsor & Newton, Golden, Liquitex, Daniel Smith, Gamblin, Holbein), 150 entries. Hand-compiled; UI/README tell users to verify with the manufacturer

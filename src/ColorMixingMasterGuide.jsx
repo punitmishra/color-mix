@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import MixingLab from './components/MixingLab.jsx';
 
 // ==========================================
 // COMPREHENSIVE COLOR DATABASE
@@ -3291,7 +3290,6 @@ export default function ColorMixingMasterGuide() {
           <nav aria-label="Palette Lab views" className="flex gap-1 p-1 rounded-xl bg-gray-100 overflow-x-auto hide-scrollbar -mx-3 px-3 sm:mx-0 sm:px-1 sm:w-fit">
             {[
               { id: 'interactive', label: 'Recipes', fullLabel: 'Mixing Recipes' },
-              { id: 'lab', label: 'Lab', fullLabel: 'Mixing Lab' },
               { id: 'artists', label: 'Artists', fullLabel: 'Artist Palettes' },
               { id: 'colors', label: 'Colors', fullLabel: 'All Colors' },
               { id: 'brands', label: 'Brands', fullLabel: 'By Brand' },
@@ -3317,9 +3315,6 @@ export default function ColorMixingMasterGuide() {
       </header>
 
       <main id="main-content" tabIndex={-1} className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
-
-        {/* ============ MIXING LAB VIEW ============ */}
-        {viewMode === 'lab' && <MixingLab />}
 
         {/* ============ MIXING RECIPES VIEW ============ */}
         {viewMode === 'interactive' && (
