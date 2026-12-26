@@ -46,7 +46,7 @@ Palette Lab is an interactive color mixing reference for artists of all skill le
 - **Activity Worksheets** - Printable worksheets for learning color mixing
 - **Search & Filter** - Find colors by name, hex code, or pigment code
 - **Mobile Responsive** - Optimized for phones and tablets
-- **Print-Friendly** - The current view is styled for printing (switch tabs to print another view)
+- **Print-Friendly** - Print the current view as a reference chart (switch tabs to print another view)
 
 ## Views
 
