@@ -3262,8 +3262,8 @@ export default function ColorMixingMasterGuide() {
               <h1 className="text-xl sm:text-2xl font-extrabold text-gray-800">
                 Palette Lab
               </h1>
-              <p className="text-xs sm:text-sm text-gray-600">
-                Complete color mixing guide — {totalPigments} colors • {totalMixes} recipes
+              <p className="text-xs sm:text-sm text-gray-500">
+                {totalPigments} colors • {totalMixes} recipes
               </p>
             </div>
             <div className="flex gap-2">
