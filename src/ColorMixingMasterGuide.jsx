@@ -1581,11 +1581,73 @@ const paintingReferences = {
 // ==========================================
 
 function getContrastColor(hex) {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.5 ? '#1a1a1a' : '#ffffff';
+  // WCAG relative luminance; pick whichever of near-black / white gives the
+  // higher contrast ratio against the swatch color.
+  const channel = (v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  const r = channel(parseInt(hex.slice(1, 3), 16));
+  const g = channel(parseInt(hex.slice(3, 5), 16));
+  const b = channel(parseInt(hex.slice(5, 7), 16));
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const contrastWithWhite = 1.05 / (luminance + 0.05);
+  const contrastWithBlack = (luminance + 0.05) / 0.05;
+  return contrastWithBlack >= contrastWithWhite ? '#1a1a1a' : '#ffffff';
+}
+
+// Accessible modal behavior shared by both dialogs: Escape closes, Tab is
+// trapped inside, focus moves in on open and returns to the trigger on
+// close, and background scrolling is locked while open.
+function useModalDialog(isOpen, onClose) {
+  const dialogRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const previouslyFocused = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const node = dialogRef.current;
+    const focusableItems = () => (node
+      ? Array.from(node.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabIndex]:not([tabIndex="-1"])'
+        ))
+      : []);
+    const first = focusableItems()[0];
+    if (first) first.focus();
+    else if (node) node.focus();
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCloseRef.current();
+      } else if (e.key === 'Tab') {
+        const items = focusableItems();
+        if (items.length === 0) return;
+        const firstItem = items[0];
+        const lastItem = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === firstItem) {
+          e.preventDefault();
+          lastItem.focus();
+        } else if (!e.shiftKey && document.activeElement === lastItem) {
+          e.preventDefault();
+          firstItem.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+        previouslyFocused.focus();
+      }
+    };
+  }, [isOpen]);
+
+  return dialogRef;
 }
 
 function hexToRgb(hex) {
@@ -1618,35 +1680,41 @@ function rgbToHsl(r, g, b) {
 // COMPONENTS
 // ==========================================
 
-// Color Swatch with always-visible name
+// Color Swatch with always-visible name. A real <button> so every swatch is
+// keyboard-reachable and announced with name, pigment code, and hex.
 function ColorSwatch({ color, onClick, size = 'normal' }) {
   const textColor = getContrastColor(color.hex);
   const sizeClass = size === 'small' ? 'w-14 h-12 sm:w-16 sm:h-14' : size === 'large' ? 'w-20 h-16 sm:w-24 sm:h-20' : 'w-16 h-14 sm:w-20 sm:h-16';
   const isWhite = color.hex.toUpperCase() === '#FFFFFF' || color.hex.toUpperCase() === '#FFFAFA' || color.hex.toUpperCase() === '#FFFFF0';
+  const label = `${color.name}${color.code ? `, ${color.code}` : ''}, ${color.hex} — view details`;
 
   return (
-    <div
-      className="flex flex-col items-center cursor-pointer group min-w-0"
+    <button
+      type="button"
+      className="flex flex-col items-center cursor-pointer group min-w-0 rounded-lg"
       onClick={() => onClick && onClick(color)}
+      aria-label={label}
     >
-      <div
-        className={`${sizeClass} rounded-lg shadow-md flex items-end justify-center pb-1 transition-transform group-hover:scale-105 active:scale-95`}
-        style={{
-          backgroundColor: color.hex,
-          border: isWhite ? '1px solid #e5e7eb' : 'none'
-        }}
-      >
-        <span className="text-[6px] sm:text-[7px] font-mono opacity-60" style={{ color: textColor }}>
-          {color.hex}
+      <span aria-hidden="true" className="flex flex-col items-center min-w-0 w-full">
+        <span
+          className={`${sizeClass} rounded-lg shadow-md flex items-end justify-center pb-1 transition-transform group-hover:scale-105 active:scale-95`}
+          style={{
+            backgroundColor: color.hex,
+            border: isWhite ? '1px solid #e5e7eb' : 'none'
+          }}
+        >
+          <span className="text-[6px] sm:text-[7px] font-mono" style={{ color: textColor }}>
+            {color.hex}
+          </span>
         </span>
-      </div>
-      <p className="text-[9px] sm:text-[10px] font-medium text-center mt-1 sm:mt-1.5 leading-tight max-w-16 sm:max-w-20 text-gray-800 truncate w-full">
-        {color.name}
-      </p>
-      {color.code && (
-        <p className="text-[7px] sm:text-[8px] font-mono text-gray-400">{color.code}</p>
-      )}
-    </div>
+        <span className="block text-[9px] sm:text-[10px] font-medium text-center mt-1 sm:mt-1.5 leading-tight max-w-16 sm:max-w-20 text-gray-800 truncate w-full">
+          {color.name}
+        </span>
+        {color.code && (
+          <span className="block text-[7px] sm:text-[8px] font-mono text-gray-600">{color.code}</span>
+        )}
+      </span>
+    </button>
   );
 }
 
@@ -2037,6 +2105,8 @@ function RealisticBrushDemo({ brushType, color = '#2c5aa0', width = 400, height 
   return (
     <canvas
       ref={canvasRef}
+      role="img"
+      aria-label={`Example brush stroke painted with a ${brushType.replace(/-/g, ' ')} brush`}
       style={{ width: `${width}px`, height: `${height}px`, borderRadius: '8px' }}
       className="border border-gray-200"
     />
@@ -2436,7 +2506,10 @@ function InteractiveBrushCanvas() {
         <div className="flex flex-wrap gap-1.5 sm:gap-2">
           {brushPresets.map(preset => (
             <button
+              type="button"
               key={preset.id}
+              aria-pressed={brushType === preset.id}
+              aria-label={`${preset.name} brush — ${preset.desc}`}
               onClick={() => setBrushType(preset.id)}
               className={`px-2 py-1.5 sm:px-3 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                 brushType === preset.id
@@ -2445,7 +2518,7 @@ function InteractiveBrushCanvas() {
               }`}
               title={preset.desc}
             >
-              <span className="mr-1">{preset.icon}</span>
+              <span className="mr-1" aria-hidden="true">{preset.icon}</span>
               <span className="hidden sm:inline">{preset.name}</span>
             </button>
           ))}
@@ -2455,10 +2528,13 @@ function InteractiveBrushCanvas() {
         <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           {/* Color Presets */}
           <div className="flex items-center gap-1.5">
-            <span className="text-xs text-gray-500 mr-1">Color:</span>
+            <span className="text-xs text-gray-600 mr-1">Color:</span>
             {colorPresets.map(color => (
               <button
+                type="button"
                 key={color}
+                aria-label={`Brush color ${color}`}
+                aria-pressed={brushColor === color}
                 onClick={() => setBrushColor(color)}
                 className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 transition-transform hover:scale-110 ${
                   brushColor === color ? 'border-gray-800 scale-110' : 'border-white shadow'
@@ -2468,6 +2544,7 @@ function InteractiveBrushCanvas() {
             ))}
             <input
               type="color"
+              aria-label="Custom brush color"
               value={brushColor}
               onChange={(e) => setBrushColor(e.target.value)}
               className="w-6 h-6 sm:w-7 sm:h-7 rounded cursor-pointer"
@@ -2476,8 +2553,9 @@ function InteractiveBrushCanvas() {
 
           {/* Size Slider */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500">Size:</span>
+            <label className="text-xs text-gray-600" htmlFor="brush-size">Size:</label>
             <input
+              id="brush-size"
               type="range"
               min="2"
               max="40"
@@ -2490,8 +2568,9 @@ function InteractiveBrushCanvas() {
 
           {/* Opacity Slider */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500">Opacity:</span>
+            <label className="text-xs text-gray-600" htmlFor="brush-opacity">Opacity:</label>
             <input
+              id="brush-opacity"
               type="range"
               min="10"
               max="100"
@@ -2525,6 +2604,8 @@ function InteractiveBrushCanvas() {
       <div className="relative">
         <canvas
           ref={canvasRef}
+          role="img"
+          aria-label="Interactive painting canvas. Drawing works with a mouse or touch; keyboard drawing is not available yet."
           className="w-full touch-none cursor-crosshair"
           style={{ height: '400px' }}
           onMouseDown={handleStart}
@@ -2550,7 +2631,7 @@ function InteractiveBrushCanvas() {
             />
             <div className="text-xs text-gray-600">
               <div className="font-medium">{brushPresets.find(b => b.id === brushType)?.name}</div>
-              <div className="text-gray-400">{brushPresets.find(b => b.id === brushType)?.desc}</div>
+              <div className="text-gray-600">{brushPresets.find(b => b.id === brushType)?.desc}</div>
             </div>
           </div>
         </div>
@@ -2566,57 +2647,81 @@ function InteractiveBrushCanvas() {
 
 // Color Detail Modal
 function ColorDetailModal({ color, onClose }) {
+  const dialogRef = useModalDialog(Boolean(color), onClose);
+  const [copyStatus, setCopyStatus] = useState('');
+  useEffect(() => { setCopyStatus(''); }, [color]);
+
   if (!color) return null;
 
   const textColor = getContrastColor(color.hex);
   const rgb = hexToRgb(color.hex);
   const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
 
+  const copyHex = async () => {
+    try {
+      await navigator.clipboard.writeText(color.hex);
+      setCopyStatus(`Copied ${color.hex}`);
+    } catch {
+      setCopyStatus(`Copy failed — the HEX value is ${color.hex}`);
+    }
+  };
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
       style={{ backgroundColor: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)' }}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="color-detail-title"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className="relative w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[90vh] sm:max-h-none"
         style={{ backgroundColor: color.hex, boxShadow: `0 40px 80px ${color.hex}88` }}
       >
         <button
+          type="button"
           onClick={onClose}
+          aria-label={`Close ${color.name} details`}
           className="absolute top-3 right-3 sm:top-4 sm:right-4 w-10 h-10 rounded-full flex items-center justify-center transition-transform hover:scale-110 active:scale-95 z-10"
           style={{ backgroundColor: `${textColor}22`, color: textColor }}
         >
-          ✕
+          <span aria-hidden="true">✕</span>
         </button>
         {/* Drag handle for mobile */}
-        <div className="sm:hidden w-10 h-1 bg-current opacity-30 rounded-full mx-auto mt-3" style={{ color: textColor }} />
+        <div aria-hidden="true" className="sm:hidden w-10 h-1 bg-current opacity-30 rounded-full mx-auto mt-3" style={{ color: textColor }} />
         <div className="aspect-video sm:aspect-square w-full" />
         <div className="p-6 sm:p-8" style={{ color: textColor }}>
-          <h2 className="text-2xl sm:text-3xl font-light mb-2">{color.name}</h2>
-          {color.code && <p className="text-sm opacity-60 mb-4 sm:mb-6">Pigment: {color.code}</p>}
+          <h2 id="color-detail-title" className="text-2xl sm:text-3xl font-light mb-2">{color.name}</h2>
+          {color.code && <p className="text-sm opacity-80 mb-4 sm:mb-6">Pigment: {color.code}</p>}
           <div className="space-y-2 sm:space-y-3 text-sm font-mono">
             <div className="flex justify-between py-2 border-b" style={{ borderColor: `${textColor}22` }}>
-              <span className="opacity-60">HEX</span>
+              <span className="opacity-80">HEX</span>
               <span>{color.hex}</span>
             </div>
             <div className="flex justify-between py-2 border-b" style={{ borderColor: `${textColor}22` }}>
-              <span className="opacity-60">RGB</span>
+              <span className="opacity-80">RGB</span>
               <span>{rgb.r}, {rgb.g}, {rgb.b}</span>
             </div>
             <div className="flex justify-between py-2">
-              <span className="opacity-60">HSL</span>
+              <span className="opacity-80">HSL</span>
               <span>{hsl.h}°, {hsl.s}%, {hsl.l}%</span>
             </div>
           </div>
           <button
-            onClick={() => navigator.clipboard.writeText(color.hex)}
+            type="button"
+            onClick={copyHex}
             className="mt-4 sm:mt-6 w-full py-3 rounded-xl font-medium transition-transform hover:scale-105 active:scale-95"
             style={{ backgroundColor: `${textColor}15`, color: textColor }}
           >
             Copy HEX
           </button>
+          <p role="status" aria-live="polite" className="mt-2 min-h-5 text-center text-sm">
+            {copyStatus}
+          </p>
         </div>
       </div>
     </div>
@@ -2634,21 +2739,21 @@ function MixRow({ mix, compact = false }) {
           <div className="w-7 h-7 sm:w-8 sm:h-8 rounded shadow-sm" style={{ backgroundColor: mix.hex1 }} />
           <span className="text-[6px] sm:text-[7px] mt-0.5 text-center max-w-8 sm:max-w-10 leading-tight text-gray-600 truncate">{mix.ingredients[0]}</span>
         </div>
-        <span className="text-gray-400 text-[10px] sm:text-xs">+</span>
+        <span className="text-gray-600 text-[10px] sm:text-xs" aria-hidden="true">+</span>
         <div className="flex flex-col items-center">
           <div className="w-7 h-7 sm:w-8 sm:h-8 rounded shadow-sm" style={{ backgroundColor: mix.hex2 }} />
           <span className="text-[6px] sm:text-[7px] mt-0.5 text-center max-w-8 sm:max-w-10 leading-tight text-gray-600 truncate">{mix.ingredients[1]}</span>
         </div>
         {hasThird && (
           <>
-            <span className="text-gray-400 text-[10px] sm:text-xs">+</span>
+            <span className="text-gray-600 text-[10px] sm:text-xs" aria-hidden="true">+</span>
             <div className="flex flex-col items-center">
               <div className="w-7 h-7 sm:w-8 sm:h-8 rounded shadow-sm" style={{ backgroundColor: mix.hex3 }} />
               <span className="text-[6px] sm:text-[7px] mt-0.5 text-center max-w-8 sm:max-w-10 leading-tight text-gray-600 truncate">{mix.ingredients[2]}</span>
             </div>
           </>
         )}
-        <span className="text-gray-400 text-[10px] sm:text-xs">=</span>
+        <span className="text-gray-600 text-[10px] sm:text-xs" aria-hidden="true">=</span>
         <div className="flex flex-col items-center">
           <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg shadow ring-2 ring-gray-200" style={{ backgroundColor: mix.hexResult }} />
           <span className="text-[7px] sm:text-[8px] mt-0.5 font-medium text-center max-w-10 sm:max-w-12 leading-tight text-gray-800 truncate">{mix.result}</span>
@@ -2665,25 +2770,25 @@ function MixRow({ mix, compact = false }) {
           <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg shadow flex-shrink-0" style={{ backgroundColor: mix.hex1 }} />
           <span className="text-[8px] sm:text-[9px] mt-1 text-center max-w-12 sm:max-w-14 leading-tight text-gray-600 truncate w-full">{mix.ingredients[0]}</span>
         </div>
-        <span className="text-lg sm:text-xl text-gray-300 font-light flex-shrink-0">+</span>
+        <span className="text-lg sm:text-xl text-gray-500 font-light flex-shrink-0" aria-hidden="true">+</span>
         <div className="flex flex-col items-center min-w-0">
           <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg shadow flex-shrink-0" style={{ backgroundColor: mix.hex2 }} />
           <span className="text-[8px] sm:text-[9px] mt-1 text-center max-w-12 sm:max-w-14 leading-tight text-gray-600 truncate w-full">{mix.ingredients[1]}</span>
         </div>
         {hasThird && (
           <>
-            <span className="text-lg sm:text-xl text-gray-300 font-light flex-shrink-0">+</span>
+            <span className="text-lg sm:text-xl text-gray-500 font-light flex-shrink-0" aria-hidden="true">+</span>
             <div className="flex flex-col items-center min-w-0">
               <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg shadow flex-shrink-0" style={{ backgroundColor: mix.hex3 }} />
               <span className="text-[8px] sm:text-[9px] mt-1 text-center max-w-12 sm:max-w-14 leading-tight text-gray-600 truncate w-full">{mix.ingredients[2]}</span>
             </div>
           </>
         )}
-        <span className="text-lg sm:text-xl text-gray-300 font-light flex-shrink-0">=</span>
+        <span className="text-lg sm:text-xl text-gray-500 font-light flex-shrink-0" aria-hidden="true">=</span>
         <div className="flex flex-col items-center min-w-0">
           <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl shadow-lg ring-2 ring-gray-200 flex-shrink-0" style={{ backgroundColor: mix.hexResult }} />
           <span className="text-[9px] sm:text-[10px] mt-1 font-semibold text-center max-w-14 sm:max-w-16 leading-tight text-gray-800 truncate w-full">{mix.result}</span>
-          <span className="text-[7px] sm:text-[8px] font-mono text-gray-400">{mix.hexResult}</span>
+          <span className="text-[7px] sm:text-[8px] font-mono text-gray-600">{mix.hexResult}</span>
         </div>
       </div>
       {/* Ratio and Tip */}
@@ -2703,77 +2808,94 @@ function MixRow({ mix, compact = false }) {
   );
 }
 
-// Artist Palette Card
+// Artist Palette Card. A real <button> (with span content) so the whole card
+// is keyboard-reachable; its accessible name comes from the card text.
 function ArtistPaletteCard({ palette, onSelect }) {
   return (
-    <div
-      className="rounded-2xl bg-white border border-gray-200 hover:border-blue-300 hover:shadow-lg active:scale-[0.99] transition-all cursor-pointer print-card overflow-hidden"
+    <button
+      type="button"
+      className="block w-full text-left rounded-2xl bg-white border border-gray-200 hover:border-blue-300 hover:shadow-lg active:scale-[0.99] transition-all cursor-pointer print-card overflow-hidden"
       onClick={() => onSelect && onSelect(palette)}
     >
-      {/* Reference Image */}
+      {/* Reference Image (decorative here; the reference title below names it,
+          and the modal carries the full alt text and credit) */}
       {palette.referenceImage && (
-        <div className="aspect-[16/9] bg-gray-100 overflow-hidden">
+        <span className="block aspect-[16/9] bg-gray-100 overflow-hidden">
           <img
             src={palette.referenceImage}
-            alt={palette.referenceTitle || palette.name}
+            alt=""
             className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
             loading="lazy"
             onError={(e) => {
               e.target.style.display = 'none';
             }}
           />
-        </div>
+        </span>
       )}
 
-      <div className="p-4 sm:p-5">
-        <div className="flex items-start gap-3 sm:gap-4 mb-2">
-          <span className="text-2xl sm:text-3xl">{palette.image}</span>
-          <div className="min-w-0">
-            <h3 className="text-base sm:text-lg font-bold text-gray-800">{palette.name}</h3>
-            <p className="text-xs sm:text-sm text-gray-500">{palette.subtitle}</p>
-          </div>
-        </div>
+      <span className="block p-4 sm:p-5">
+        <span className="flex items-start gap-3 sm:gap-4 mb-2">
+          <span className="text-2xl sm:text-3xl" aria-hidden="true">{palette.image}</span>
+          <span className="min-w-0">
+            <span className="block text-base sm:text-lg font-bold text-gray-800">{palette.name}</span>
+            <span className="block text-xs sm:text-sm text-gray-600">{palette.subtitle}</span>
+          </span>
+        </span>
         {palette.referenceTitle && (
-          <p className="text-[10px] text-gray-400 italic mb-2">Reference: {palette.referenceTitle}</p>
+          <span className="block text-[10px] text-gray-600 italic mb-2">Reference: {palette.referenceTitle}</span>
         )}
-        <p className="text-xs sm:text-sm text-gray-600 mb-3">{palette.description}</p>
+        <span className="block text-xs sm:text-sm text-gray-600 mb-3">{palette.description}</span>
 
         {/* Color strip preview */}
-        <div className="flex h-8 sm:h-10 rounded-lg overflow-hidden shadow-inner mb-2 sm:mb-3">
+        <span className="flex h-8 sm:h-10 rounded-lg overflow-hidden shadow-inner mb-2 sm:mb-3" aria-hidden="true">
           {palette.colors.slice(0, 8).map((c, i) => (
-            <div
+            <span
               key={i}
               className="flex-1"
               style={{ backgroundColor: c.hex, border: c.hex === '#FFFFFF' ? '1px solid #e5e7eb' : 'none' }}
               title={c.name}
             />
           ))}
-        </div>
-        <p className="text-[10px] sm:text-xs text-gray-400">{palette.colors.length} colors - Tap to see full palette</p>
-      </div>
-    </div>
+        </span>
+        <span className="block text-[10px] sm:text-xs text-gray-600">{palette.colors.length} colors — view full palette</span>
+      </span>
+    </button>
   );
 }
 
 // Artist Palette Detail Modal
 function ArtistPaletteModal({ palette, onClose }) {
+  const dialogRef = useModalDialog(Boolean(palette), onClose);
+
   if (!palette) return null;
+
+  const isMetImage = palette.referenceImage?.includes('images.metmuseum.org');
+  const imageCredit = isMetImage
+    ? 'Public domain via The Met Open Access (CC0), The Metropolitan Museum of Art'
+    : 'Public domain via Wikimedia Commons';
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
+      className="modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
       onClick={onClose}
       style={{ backgroundColor: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)' }}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="artist-palette-title"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className="relative w-full sm:max-w-4xl bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[95vh] sm:max-h-[90vh] sm:my-8 overflow-y-auto"
       >
         <button
+          type="button"
           onClick={onClose}
+          aria-label={`Close ${palette.name} palette`}
           className="absolute top-3 right-3 sm:top-4 sm:right-4 w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 active:bg-gray-300 transition-colors z-10"
         >
-          ✕
+          <span aria-hidden="true">✕</span>
         </button>
 
         {/* Drag handle for mobile */}
@@ -2784,7 +2906,7 @@ function ArtistPaletteModal({ palette, onClose }) {
           <div className="relative h-48 sm:h-64 bg-gray-900 overflow-hidden">
             <img
               src={palette.referenceImage}
-              alt={palette.referenceTitle || palette.name}
+              alt={`${palette.referenceTitle || palette.name} — reference image for the ${palette.name} palette`}
               className="w-full h-full object-cover opacity-90"
               loading="lazy"
               onError={(e) => {
@@ -2798,12 +2920,26 @@ function ArtistPaletteModal({ palette, onClose }) {
           </div>
         )}
 
+        {palette.referenceImage && (
+          <p className="px-4 sm:px-8 py-2 text-xs text-gray-600 bg-white border-b border-gray-100">
+            Reference image: {palette.referenceTitle}. {imageCredit}.{' '}
+            <a
+              href={palette.referenceImage}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-700 underline hover:text-blue-900"
+            >
+              View source image
+            </a>
+          </p>
+        )}
+
         {/* Header */}
         <div className="p-4 sm:p-8 bg-gradient-to-r from-gray-100 to-gray-50 border-b">
           <div className="flex items-center gap-3 sm:gap-4">
-            <span className="text-4xl sm:text-5xl">{palette.image}</span>
+            <span className="text-4xl sm:text-5xl" aria-hidden="true">{palette.image}</span>
             <div className="min-w-0">
-              <h2 className="text-xl sm:text-3xl font-bold text-gray-800">{palette.name}</h2>
+              <h2 id="artist-palette-title" className="text-xl sm:text-3xl font-bold text-gray-800">{palette.name}</h2>
               <p className="text-sm sm:text-lg text-gray-500">{palette.subtitle}</p>
             </div>
           </div>
@@ -2822,8 +2958,8 @@ function ArtistPaletteModal({ palette, onClose }) {
                 />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-sm text-gray-800 truncate">{color.name}</p>
-                  <p className="text-xs font-mono text-gray-400">{color.hex}</p>
-                  {color.code && <p className="text-xs text-gray-400">{color.code}</p>}
+                  <p className="text-xs font-mono text-gray-600">{color.hex}</p>
+                  {color.code && <p className="text-xs text-gray-600">{color.code}</p>}
                   {color.note && <p className="text-xs text-gray-500 mt-1">{color.note}</p>}
                 </div>
               </div>
@@ -2853,10 +2989,14 @@ function ArtistPaletteModal({ palette, onClose }) {
 // Mixing Category Section
 function MixingCategory({ category, data, defaultOpen = false }) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
+  const panelId = `mixing-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
   return (
     <div className="mb-4 sm:mb-6 print-card">
       <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex items-center justify-between p-3 sm:p-4 bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-200 hover:border-gray-300 active:bg-gray-50 transition-all no-print-toggle"
       >
@@ -2868,11 +3008,11 @@ function MixingCategory({ category, data, defaultOpen = false }) {
           <span className="text-[10px] sm:text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-medium">
             {data.mixes.length}
           </span>
-          <span className="text-lg sm:text-xl text-gray-400 no-print">{isOpen ? '−' : '+'}</span>
+          <span className="text-lg sm:text-xl text-gray-600 no-print" aria-hidden="true">{isOpen ? '−' : '+'}</span>
         </div>
       </button>
 
-      <div className={`mt-2 sm:mt-3 grid gap-2 sm:gap-3 ${isOpen ? 'grid' : 'hidden'} print-always-show`}
+      <div id={panelId} className={`mt-2 sm:mt-3 grid gap-2 sm:gap-3 ${isOpen ? 'grid' : 'hidden'} print-always-show`}
         style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}>
         {data.mixes.map((mix, i) => (
           <MixRow key={i} mix={mix} />
@@ -2890,7 +3030,7 @@ function PrintableGrid() {
         <div key={category} className="print-card page-break-inside-avoid">
           <div className="bg-gray-800 text-white p-3 rounded-t-xl">
             <h3 className="font-bold">{category}</h3>
-            <p className="text-xs text-gray-300">{data.description}</p>
+            <p className="text-xs text-gray-200">{data.description}</p>
           </div>
           <div className="bg-white border border-gray-200 border-t-0 rounded-b-xl p-4">
             <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
@@ -2912,7 +3052,7 @@ function ColorWheelSection() {
       <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-3 sm:mb-4 text-center">The Color Wheel - Your Mixing Guide</h3>
 
       <div className="flex flex-col sm:flex-row gap-4 sm:gap-8 items-center justify-center">
-        <svg viewBox="0 0 300 300" className="w-48 h-48 sm:w-64 sm:h-64 flex-shrink-0">
+        <svg viewBox="0 0 300 300" role="img" aria-label="Color wheel showing primary, secondary, and tertiary colors in spectrum order" className="w-48 h-48 sm:w-64 sm:h-64 flex-shrink-0">
           {[
             { color: "#E30022", angle: 0, label: "Red" },
             { color: "#FF4500", angle: 30, label: "R-O" },
@@ -3092,33 +3232,33 @@ function ActivityWorksheet() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8">
         <div className="flex items-center justify-center gap-1.5 sm:gap-2">
           <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full shadow" style={{ backgroundColor: '#FFD300' }} />
-          <span className="text-xl sm:text-2xl text-gray-400">+</span>
+          <span className="text-xl sm:text-2xl text-gray-600" aria-hidden="true">+</span>
           <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full shadow" style={{ backgroundColor: '#0047AB' }} />
-          <span className="text-xl sm:text-2xl text-gray-400">=</span>
+          <span className="text-xl sm:text-2xl text-gray-600" aria-hidden="true">=</span>
           <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full border-4 border-dashed border-gray-300" />
         </div>
 
         <div className="flex items-center justify-center gap-1.5 sm:gap-2">
           <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full shadow" style={{ backgroundColor: '#E30022' }} />
-          <span className="text-xl sm:text-2xl text-gray-400">+</span>
+          <span className="text-xl sm:text-2xl text-gray-600" aria-hidden="true">+</span>
           <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full shadow" style={{ backgroundColor: '#FFD300' }} />
-          <span className="text-xl sm:text-2xl text-gray-400">=</span>
+          <span className="text-xl sm:text-2xl text-gray-600" aria-hidden="true">=</span>
           <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full border-4 border-dashed border-gray-300" />
         </div>
 
         <div className="flex items-center justify-center gap-1.5 sm:gap-2">
           <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full shadow" style={{ backgroundColor: '#0047AB' }} />
-          <span className="text-xl sm:text-2xl text-gray-400">+</span>
+          <span className="text-xl sm:text-2xl text-gray-600" aria-hidden="true">+</span>
           <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full shadow" style={{ backgroundColor: '#E30022' }} />
-          <span className="text-xl sm:text-2xl text-gray-400">=</span>
+          <span className="text-xl sm:text-2xl text-gray-600" aria-hidden="true">=</span>
           <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full border-4 border-dashed border-gray-300" />
         </div>
 
         <div className="flex items-center justify-center gap-1.5 sm:gap-2">
           <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full shadow" style={{ backgroundColor: '#E30022' }} />
-          <span className="text-xl sm:text-2xl text-gray-400">+</span>
+          <span className="text-xl sm:text-2xl text-gray-600" aria-hidden="true">+</span>
           <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full shadow" style={{ backgroundColor: '#FFFFFF', border: '2px solid #ddd' }} />
-          <span className="text-xl sm:text-2xl text-gray-400">=</span>
+          <span className="text-xl sm:text-2xl text-gray-600" aria-hidden="true">=</span>
           <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full border-4 border-dashed border-gray-300" />
         </div>
       </div>
@@ -3127,9 +3267,9 @@ function ActivityWorksheet() {
         <h4 className="font-medium text-sm sm:text-base text-gray-700 mb-2 text-center">Challenge: What two colors make BROWN?</h4>
         <div className="flex items-center justify-center gap-1.5 sm:gap-2">
           <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full border-4 border-dashed border-gray-300" />
-          <span className="text-xl sm:text-2xl text-gray-400">+</span>
+          <span className="text-xl sm:text-2xl text-gray-600" aria-hidden="true">+</span>
           <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full border-4 border-dashed border-gray-300" />
-          <span className="text-xl sm:text-2xl text-gray-400">=</span>
+          <span className="text-xl sm:text-2xl text-gray-600" aria-hidden="true">=</span>
           <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full shadow" style={{ backgroundColor: '#8B4513' }} />
         </div>
       </div>
@@ -3177,9 +3317,13 @@ export default function ColorMixingMasterGuide() {
 
   return (
     <div className="min-h-screen bg-gray-50" style={{ fontFamily: "'Nunito', 'Segoe UI', sans-serif" }}>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:bg-white focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg focus:text-blue-700 focus:font-medium"
+      >
+        Skip to content
+      </a>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
-
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -3227,20 +3371,24 @@ export default function ColorMixingMasterGuide() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3 sm:mb-4">
             <div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-gray-800">
-                Complete Color Mixing Guide
+                Palette Lab
               </h1>
-              <p className="text-xs sm:text-sm text-gray-500">
-                {totalPigments} pigments • {totalMixes} recipes
+              <p className="text-xs sm:text-sm text-gray-600">
+                Complete color mixing guide — {totalPigments} pigments • {totalMixes} recipes
               </p>
             </div>
             <div className="flex gap-2">
               <button
+                type="button"
+                aria-label={expandAll ? 'Collapse all recipe categories' : 'Expand all recipe categories'}
                 onClick={() => setExpandAll(!expandAll)}
                 className="px-3 sm:px-4 py-2 bg-gray-100 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors"
               >
                 {expandAll ? 'Collapse' : 'Expand'}
               </button>
               <button
+                type="button"
+                aria-label="Print the current view"
                 onClick={handlePrint}
                 className="px-4 sm:px-5 py-2 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-2"
               >
@@ -3250,7 +3398,7 @@ export default function ColorMixingMasterGuide() {
           </div>
 
           {/* View Toggle - Mobile scrollable */}
-          <div className="flex gap-1 p-1 rounded-xl bg-gray-100 overflow-x-auto hide-scrollbar -mx-3 px-3 sm:mx-0 sm:px-1 sm:w-fit">
+          <nav aria-label="Palette Lab views" className="flex gap-1 p-1 rounded-xl bg-gray-100 overflow-x-auto hide-scrollbar -mx-3 px-3 sm:mx-0 sm:px-1 sm:w-fit">
             {[
               { id: 'interactive', label: 'Recipes', fullLabel: 'Mixing Recipes' },
               { id: 'artists', label: 'Artists', fullLabel: 'Artist Palettes' },
@@ -3262,7 +3410,7 @@ export default function ColorMixingMasterGuide() {
               { id: 'strokes', label: 'Strokes', fullLabel: 'Brush Strokes' },
               { id: 'activity', label: 'Activity', fullLabel: 'Activity Sheet' },
             ].map(view => (
-              <button key={view.id} onClick={() => setViewMode(view.id)}
+              <button type="button" key={view.id} aria-current={viewMode === view.id ? 'page' : undefined} onClick={() => setViewMode(view.id)}
                 className="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex-shrink-0"
                 style={{
                   backgroundColor: viewMode === view.id ? 'white' : 'transparent',
@@ -3273,11 +3421,11 @@ export default function ColorMixingMasterGuide() {
                 <span className="hidden sm:inline">{view.fullLabel}</span>
               </button>
             ))}
-          </div>
+          </nav>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+      <main id="main-content" tabIndex={-1} className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
 
         {/* ============ MIXING RECIPES VIEW ============ */}
         {viewMode === 'interactive' && (
@@ -3337,12 +3485,12 @@ export default function ColorMixingMasterGuide() {
         {viewMode === 'colors' && (
           <div>
             {/* Category Filter */}
-            <nav className="flex gap-1.5 sm:gap-2 overflow-x-auto hide-scrollbar pb-3 sm:pb-4 mb-3 sm:mb-4 no-print -mx-3 px-3 sm:mx-0 sm:px-0">
+            <nav aria-label="Filter colors by category" className="flex gap-1.5 sm:gap-2 overflow-x-auto hide-scrollbar pb-3 sm:pb-4 mb-3 sm:mb-4 no-print -mx-3 px-3 sm:mx-0 sm:px-0">
               {categories.map(cat => (
-                <button key={cat} onClick={() => setActiveCategory(cat)}
+                <button type="button" key={cat} aria-pressed={activeCategory === cat} onClick={() => setActiveCategory(cat)}
                   className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex-shrink-0 active:scale-95"
                   style={{
-                    backgroundColor: activeCategory === cat ? '#3b82f6' : 'white',
+                    backgroundColor: activeCategory === cat ? '#2563eb' : 'white',
                     color: activeCategory === cat ? 'white' : '#666',
                     border: '1px solid #e5e7eb'
                   }}>
@@ -3353,9 +3501,11 @@ export default function ColorMixingMasterGuide() {
 
             {/* Search */}
             <div className="mb-4 sm:mb-6 no-print">
+              <label className="sr-only" htmlFor="color-search">Search colors by name, hex code, or pigment code</label>
               <input
-                type="text"
-                placeholder="Search colors..."
+                id="color-search"
+                type="search"
+                placeholder="Search by name, hex, or pigment code…"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full sm:max-w-md px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
@@ -3478,14 +3628,16 @@ export default function ColorMixingMasterGuide() {
             </div>
 
             {/* Brand selector */}
-            <nav className="flex gap-1.5 sm:gap-2 overflow-x-auto hide-scrollbar pb-3 sm:pb-4 mb-3 sm:mb-4 no-print -mx-3 px-3 sm:mx-0 sm:px-0">
+            <nav aria-label="Filter by brand" className="flex gap-1.5 sm:gap-2 overflow-x-auto hide-scrollbar pb-3 sm:pb-4 mb-3 sm:mb-4 no-print -mx-3 px-3 sm:mx-0 sm:px-0">
               {['All', ...Object.keys(brandData)].map(brand => (
                 <button
+                  type="button"
                   key={brand}
+                  aria-pressed={activeBrand === brand}
                   onClick={() => setActiveBrand(brand)}
                   className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex-shrink-0 active:scale-95"
                   style={{
-                    backgroundColor: activeBrand === brand ? '#3b82f6' : 'white',
+                    backgroundColor: activeBrand === brand ? '#2563eb' : 'white',
                     color: activeBrand === brand ? 'white' : '#666',
                     border: '1px solid #e5e7eb'
                   }}
@@ -3614,7 +3766,7 @@ export default function ColorMixingMasterGuide() {
               <h3 className="text-lg sm:text-xl font-bold text-stone-800 mb-4 flex items-center gap-2">
                 <span className="text-2xl">📷</span> Real Brush References
               </h3>
-              <p className="text-xs sm:text-sm text-stone-600 mb-4">Actual photographs of artist brushes and tools (Creative Commons images):</p>
+              <p className="text-xs sm:text-sm text-stone-600 mb-4">Reference paintings showing brushwork (public domain via Wikimedia Commons):</p>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
                 {brushReferenceImages.map((ref, i) => (
@@ -3633,7 +3785,7 @@ export default function ColorMixingMasterGuide() {
                         loading="lazy"
                         onError={(e) => {
                           e.target.style.display = 'none';
-                          e.target.parentElement.innerHTML = '<div class="w-full h-full flex items-center justify-center text-stone-400 text-xs p-2 text-center">Image unavailable<br/>Click to view on Wikimedia</div>';
+                          e.target.parentElement.innerHTML = '<div class="w-full h-full flex items-center justify-center text-stone-600 text-xs p-2 text-center">Image unavailable<br/>Click to view on Wikimedia</div>';
                         }}
                       />
                     </div>
@@ -3645,7 +3797,7 @@ export default function ColorMixingMasterGuide() {
                         {ref.description}
                       </p>
                       <div className="flex items-center gap-1 mt-1">
-                        <span className="text-[9px] text-stone-400">{ref.license}</span>
+                        <span className="text-[9px] text-stone-600">{ref.license}</span>
                         <span className="text-blue-500 text-[10px] ml-auto group-hover:underline">View →</span>
                       </div>
                     </div>
@@ -3654,7 +3806,7 @@ export default function ColorMixingMasterGuide() {
               </div>
 
               <p className="text-[10px] text-stone-500 mt-4 text-center">
-                All images from Wikimedia Commons. Click any image to view full resolution and attribution.
+                All images are public domain via Wikimedia Commons. Click any image to view the source file and attribution.
               </p>
             </section>
 
@@ -4542,7 +4694,7 @@ export default function ColorMixingMasterGuide() {
       <footer className="border-t py-4 sm:py-6 mt-6 sm:mt-8 bg-white no-print">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 text-center text-gray-500 text-xs sm:text-sm">
           <p>Pigment codes (PY, PR, PB...) are standard Color Index names used by professional artists</p>
-          <p className="mt-1">Print any page to use as a reference chart!</p>
+          <p className="mt-1">Print the current view to use as a reference chart — switch views to print another one.</p>
         </div>
       </footer>
 

@@ -48,7 +48,7 @@ Palette Lab is a comprehensive, interactive color mixing reference guide designe
 - **Activity Worksheets** - Printable worksheets for learning color mixing
 - **Search & Filter** - Find colors by name, hex code, or pigment code
 - **Mobile Responsive** - Fully optimized for phones and tablets
-- **Print-Friendly** - All views are optimized for printing
+- **Print-Friendly** - Print the current view as a reference chart (switch views to print another one)
 
 ## Views
 
@@ -97,7 +97,8 @@ palette-lab/
 │   ├── index.css                  # Tailwind imports
 │   └── main.jsx                   # React entry point
 ├── public/
-│   └── vite.svg                   # Favicon
+│   ├── favicon.svg                # Favicon
+│   └── og.svg                     # Social share image
 ├── index.html                     # HTML template
 ├── package.json                   # Dependencies
 └── vite.config.js                 # Vite configuration
