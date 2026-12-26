@@ -2903,6 +2903,10 @@ function MixingCategory({ category, data, defaultOpen = false }) {
   // after mount; manual toggles still work between expand-all changes.
   useEffect(() => { setIsOpen(defaultOpen); }, [defaultOpen]);
 
+  // Keep in sync when the Expand/Collapse-all toggle changes defaultOpen
+  // after mount; manual toggles still work between expand-all changes.
+  useEffect(() => { setIsOpen(defaultOpen); }, [defaultOpen]);
+
   return (
     <div className="mb-4 sm:mb-6 print-card">
       <button
