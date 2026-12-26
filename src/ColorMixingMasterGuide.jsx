@@ -23,7 +23,6 @@ const pigmentData = {
     { name: "Yellow Ochre", hex: "#CB9D06", code: "PY43" },
     { name: "Gold Ochre", hex: "#CC7722", code: "PY43" },
     { name: "Mars Yellow", hex: "#E4A010", code: "PY42" },
-    { name: "Raw Sienna", hex: "#D68A59", code: "PBr7" },
     { name: "Transparent Yellow", hex: "#FFE135", code: "PY150" },
     { name: "Saffron", hex: "#F4C430" },
     { name: "Mustard", hex: "#FFDB58" },
@@ -51,7 +50,6 @@ const pigmentData = {
     { name: "Pumpkin", hex: "#FF7518" },
     { name: "Mango", hex: "#FF8243" },
     { name: "Persimmon", hex: "#EC5800" },
-    { name: "Burnt Sienna", hex: "#E97451", code: "PBr7" },
   ],
   "Reds": [
     { name: "Cadmium Red Light", hex: "#E30022", code: "PR108" },
@@ -134,7 +132,7 @@ const pigmentData = {
     { name: "Cobalt Blue", hex: "#0047AB", code: "PB28" },
     { name: "Cobalt Blue Deep", hex: "#002FA7", code: "PB28" },
     { name: "Cobalt Blue Light", hex: "#4169E1", code: "PB28" },
-    { name: "Cerulean Blue", hex: "#2A52BE", code: "PB35" },
+    { name: "Cerulean Blue", hex: "#007BA7", code: "PB35" },
     { name: "Cerulean Chromium", hex: "#007BA7", code: "PB36" },
     { name: "Phthalo Blue (GS)", hex: "#000F89", code: "PB15:3" },
     { name: "Phthalo Blue (RS)", hex: "#0C2340", code: "PB15:1" },
@@ -454,7 +452,7 @@ const mixingDatabase = {
     description: "Mix two primary colors to get secondary colors",
     mixes: [
       { ingredients: ["Red", "Yellow"], result: "Orange", hex1: "#E30022", hex2: "#FFD300", hexResult: "#FF7F00", ratio: "1:1", tip: "Equal parts for pure orange" },
-      { ingredients: ["Yellow", "Blue"], result: "Green", hex1: "#FFD300", hex2: "#0047AB", hexResult: "#32CD32", ratio: "2:1", tip: "More yellow than blue - blue is stronger" },
+      { ingredients: ["Yellow", "Blue"], result: "Green", hex1: "#FFD300", hex2: "#0047AB", hexResult: "#4E9B47", ratio: "2:1", tip: "More yellow than blue - blue is stronger" },
       { ingredients: ["Blue", "Red"], result: "Purple", hex1: "#0047AB", hex2: "#E30022", hexResult: "#8B008B", ratio: "1:1", tip: "Use cool red for cleaner purple" },
     ]
   },
@@ -472,15 +470,15 @@ const mixingDatabase = {
   "Greens (Yellow + Blue variations)": {
     description: "Different yellows and blues make different greens",
     mixes: [
-      { ingredients: ["Lemon Yellow", "Phthalo Blue"], result: "Bright Green", hex1: "#FFF44F", hex2: "#000F89", hexResult: "#32CD32", ratio: "3:1", tip: "Phthalo is very strong - use sparingly" },
-      { ingredients: ["Cadmium Yellow", "Cerulean Blue"], result: "Spring Green", hex1: "#FFD300", hex2: "#007BA7", hexResult: "#00FF7F", ratio: "2:1", tip: "Light, fresh green for foliage" },
+      { ingredients: ["Lemon Yellow", "Phthalo Blue"], result: "Bright Green", hex1: "#FFF44F", hex2: "#000F89", hexResult: "#58A05C", ratio: "3:1", tip: "Phthalo is very strong - use sparingly" },
+      { ingredients: ["Cadmium Yellow", "Cerulean Blue"], result: "Spring Green", hex1: "#FFD300", hex2: "#007BA7", hexResult: "#63A86B", ratio: "2:1", tip: "Light, fresh green for foliage" },
       { ingredients: ["Cadmium Yellow", "Ultramarine Blue"], result: "Leaf Green", hex1: "#FFD300", hex2: "#4166F5", hexResult: "#228B22", ratio: "2:1", tip: "Classic natural green" },
       { ingredients: ["Yellow Ochre", "Ultramarine Blue"], result: "Olive Green", hex1: "#CB9D06", hex2: "#4166F5", hexResult: "#556B2F", ratio: "2:1", tip: "Muted, natural olive" },
       { ingredients: ["Yellow Ochre", "Phthalo Blue"], result: "Dark Olive", hex1: "#CB9D06", hex2: "#000F89", hexResult: "#4B5320", ratio: "3:1", tip: "Deep shadow green" },
       { ingredients: ["Naples Yellow", "Prussian Blue"], result: "Forest Green", hex1: "#FADA5E", hex2: "#003153", hexResult: "#228B22", ratio: "2:1", tip: "Rich forest color" },
       { ingredients: ["Raw Sienna", "Phthalo Blue"], result: "Deep Forest", hex1: "#D68A59", hex2: "#000F89", hexResult: "#2F4F4F", ratio: "2:1", tip: "Muted, earthy green" },
-      { ingredients: ["Cadmium Yellow", "Phthalo Green"], result: "Lime Green", hex1: "#FFD300", hex2: "#123524", hexResult: "#32CD32", ratio: "4:1", tip: "Phthalo Green is intense" },
-      { ingredients: ["Lemon Yellow", "Viridian"], result: "Mint Green", hex1: "#FFF44F", hex2: "#40826D", hexResult: "#98FF98", ratio: "2:1", tip: "Cool, refreshing mint" },
+      { ingredients: ["Cadmium Yellow", "Phthalo Green"], result: "Lime Green", hex1: "#FFD300", hex2: "#123524", hexResult: "#6FAE4E", ratio: "4:1", tip: "Phthalo Green is intense" },
+      { ingredients: ["Lemon Yellow", "Viridian"], result: "Mint Green", hex1: "#FFF44F", hex2: "#40826D", hexResult: "#A9D6B5", ratio: "2:1", tip: "Cool, refreshing mint" },
       { ingredients: ["Yellow Ochre", "Viridian"], result: "Sage Green", hex1: "#CB9D06", hex2: "#40826D", hexResult: "#9DC183", ratio: "1:1", tip: "Soft, muted sage" },
     ]
   },
@@ -564,7 +562,7 @@ const mixingDatabase = {
       { ingredients: ["Ultramarine Blue", "White"], result: "Sky Blue", hex1: "#4166F5", hex2: "#FFFFFF", hexResult: "#87CEEB", ratio: "1:3", tip: "Light sky color" },
       { ingredients: ["Ultramarine Blue", "More White"], result: "Baby Blue", hex1: "#4166F5", hex2: "#FFFFFF", hexResult: "#89CFF0", ratio: "1:6", tip: "Very pale blue" },
       { ingredients: ["Cadmium Yellow", "White"], result: "Cream", hex1: "#FFD300", hex2: "#FFFFFF", hexResult: "#FFFDD0", ratio: "1:4", tip: "Warm cream" },
-      { ingredients: ["Phthalo Green", "White"], result: "Mint", hex1: "#123524", hex2: "#FFFFFF", hexResult: "#98FF98", ratio: "1:6", tip: "Cool mint green" },
+      { ingredients: ["Phthalo Green", "White"], result: "Mint", hex1: "#123524", hex2: "#FFFFFF", hexResult: "#9FD3AE", ratio: "1:6", tip: "Cool mint green" },
       { ingredients: ["Dioxazine Violet", "White"], result: "Lavender", hex1: "#5C2D91", hex2: "#FFFFFF", hexResult: "#E6E6FA", ratio: "1:6", tip: "Soft lavender" },
       { ingredients: ["Burnt Sienna", "White"], result: "Salmon", hex1: "#E97451", hex2: "#FFFFFF", hexResult: "#FA8072", ratio: "1:2", tip: "Peach/salmon" },
     ]
@@ -711,7 +709,7 @@ const artistPalettes = [
     description: "Bob's signature wet-on-wet oil painting palette for happy little trees and mountains",
     image: "🏔️",
     referenceImage: "https://images.metmuseum.org/CRDImages/ad/original/DT82.jpg",
-    referenceTitle: "The Rocky Mountains - Albert Bierstadt (Landscape style)",
+    referenceTitle: "The Rocky Mountains - Albert Bierstadt (landscape style reference, not a Bob Ross painting)",
     colors: [
       { name: "Titanium White", hex: "#FFFFFF", code: "PW6", note: "Base for clouds, snow, highlights" },
       { name: "Phthalo Blue", hex: "#000F89", code: "PB15", note: "Sky, water - very strong!" },
@@ -739,7 +737,7 @@ const artistPalettes = [
     subtitle: "Post-Impressionist Master",
     description: "Bold, expressive colors used in Starry Night, Sunflowers, and Irises",
     image: "🌻",
-    referenceImage: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/600px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
+    referenceImage: "https://commons.wikimedia.org/wiki/Special:FilePath/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg?width=600",
     referenceTitle: "The Starry Night (1889)",
     colors: [
       { name: "Chrome Yellow", hex: "#FFC200", code: "PY34", note: "Sunflowers, stars, wheat" },
@@ -768,7 +766,7 @@ const artistPalettes = [
     subtitle: "Father of Impressionism",
     description: "Soft, atmospheric colors for water lilies, haystacks, and gardens",
     image: "🌸",
-    referenceImage: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg/600px-Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg",
+    referenceImage: "https://commons.wikimedia.org/wiki/Special:FilePath/Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg?width=600",
     referenceTitle: "Water Lilies (1906)",
     colors: [
       { name: "Lead White", hex: "#FFFAFA", code: "PW1", note: "Clouds, highlights, mixing" },
@@ -796,7 +794,7 @@ const artistPalettes = [
     subtitle: "Dutch Golden Age Master",
     description: "Rich, luminous colors for Girl with a Pearl Earring and interiors",
     image: "👩‍🎨",
-    referenceImage: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/440px-1665_Girl_with_a_Pearl_Earring.jpg",
+    referenceImage: "https://commons.wikimedia.org/wiki/Special:FilePath/1665_Girl_with_a_Pearl_Earring.jpg?width=600",
     referenceTitle: "Girl with a Pearl Earring (1665)",
     colors: [
       { name: "Lead White", hex: "#FFFAFA", code: "PW1", note: "Collars, pearls, light" },
@@ -824,7 +822,7 @@ const artistPalettes = [
     subtitle: "Master of Light and Shadow",
     description: "Dramatic chiaroscuro palette for portraits and biblical scenes",
     image: "🕯️",
-    referenceImage: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Rembrandt_van_Rijn_-_Self-Portrait_-_Google_Art_Project.jpg/440px-Rembrandt_van_Rijn_-_Self-Portrait_-_Google_Art_Project.jpg",
+    referenceImage: "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt_van_Rijn_-_Self-Portrait_-_Google_Art_Project.jpg?width=600",
     referenceTitle: "Self Portrait (1659)",
     colors: [
       { name: "Lead White", hex: "#FFFAFA", code: "PW1", note: "Highlights, ruffs, pearls" },
@@ -852,8 +850,8 @@ const artistPalettes = [
     subtitle: "American Modernist",
     description: "Bold, saturated colors for flowers, skulls, and desert landscapes",
     image: "🌺",
-    referenceImage: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Vincent_Willem_van_Gogh_127.jpg/440px-Vincent_Willem_van_Gogh_127.jpg",
-    referenceTitle: "Bold flower painting style",
+    referenceImage: "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent_Willem_van_Gogh_127.jpg?width=600",
+    referenceTitle: "Sunflowers - Vincent van Gogh (flower-painting reference; O'Keeffe's own work remains in copyright)",
     colors: [
       { name: "Titanium White", hex: "#FFFFFF", code: "PW6", note: "Skulls, clouds, highlights" },
       { name: "Cadmium Yellow Light", hex: "#FFF700", code: "PY37", note: "Bright flower centers" },
@@ -881,8 +879,8 @@ const artistPalettes = [
     subtitle: "Anders Zorn's Limited Palette",
     description: "Only 4 colors! Proves you don't need many colors for beautiful paintings",
     image: "4️⃣",
-    referenceImage: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/The_Night_Watch_-_HD.jpg/600px-The_Night_Watch_-_HD.jpg",
-    referenceTitle: "Night Watch - Rembrandt (Limited palette mastery)",
+    referenceImage: "https://commons.wikimedia.org/wiki/Special:FilePath/Anders_Zorn_-_Peasant_Girl_1908.jpg?width=600",
+    referenceTitle: "Peasant Girl (Flodakullan) - Anders Zorn (1908)",
     colors: [
       { name: "Titanium White", hex: "#FFFFFF", code: "PW6", note: "Essential for tints and highlights" },
       { name: "Yellow Ochre", hex: "#CB9D06", code: "PY43", note: "Warm tones, skin, golden hues" },
@@ -902,7 +900,7 @@ const artistPalettes = [
     subtitle: "Ultimate Mixing Palette",
     description: "Two versions of each primary (warm and cool) for maximum color range",
     image: "🎨",
-    referenceImage: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.jpg/600px-A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.jpg",
+    referenceImage: "https://commons.wikimedia.org/wiki/Special:FilePath/A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.jpg?width=600",
     referenceTitle: "Sunday on La Grande Jatte - Seurat (Color theory)",
     colors: [
       { name: "Cadmium Yellow Light", hex: "#FFF700", code: "PY37", note: "Cool yellow (greenish)" },
@@ -1347,136 +1345,46 @@ const brushReferenceImages = [
   {
     name: "The Starry Night - Van Gogh",
     description: "Iconic swirling brushwork and impasto technique",
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/600px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg?width=600",
     wikiLink: "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
     license: "Public Domain"
   },
   {
     name: "The Night Watch - Rembrandt",
     description: "Masterful use of light, shadow and detail",
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/The_Night_Watch_-_HD.jpg/600px-The_Night_Watch_-_HD.jpg",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/The_Night_Watch_-_HD.jpg?width=600",
     wikiLink: "https://commons.wikimedia.org/wiki/File:The_Night_Watch_-_HD.jpg",
     license: "Public Domain"
   },
   {
     name: "Mona Lisa - Da Vinci",
     description: "Sfumato technique and subtle blending",
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/400px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg?width=600",
     wikiLink: "https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg",
     license: "Public Domain"
   },
   {
     name: "Girl with a Pearl Earring - Vermeer",
     description: "Soft lighting and delicate brushwork",
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/440px-1665_Girl_with_a_Pearl_Earring.jpg",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/1665_Girl_with_a_Pearl_Earring.jpg?width=600",
     wikiLink: "https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg",
     license: "Public Domain"
   },
   {
     name: "Water Lilies - Monet",
     description: "Impressionist broken color technique",
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg/600px-Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg?width=600",
     wikiLink: "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Water_Lilies_-_1906,_Ryerson.jpg",
     license: "Public Domain"
   },
   {
     name: "Sunflowers - Van Gogh",
     description: "Bold impasto brushwork example",
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Vincent_Willem_van_Gogh_127.jpg/440px-Vincent_Willem_van_Gogh_127.jpg",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent_Willem_van_Gogh_127.jpg?width=600",
     wikiLink: "https://commons.wikimedia.org/wiki/File:Vincent_Willem_van_Gogh_127.jpg",
     license: "Public Domain"
   }
 ];
-
-// ==========================================
-// SHOP/PURCHASE LINKS (Non-affiliate)
-// ==========================================
-
-const shopLinks = {
-  brushes: {
-    amazon: "https://www.amazon.com/s?k=artist+paint+brushes",
-    blick: "https://www.dickblick.com/categories/brushes/",
-    jerrys: "https://www.jerrysartarama.com/brushes"
-  },
-  watercolor: {
-    amazon: "https://www.amazon.com/s?k=professional+watercolor+paints",
-    blick: "https://www.dickblick.com/categories/watercolor/",
-    danielSmith: "https://www.danielsmith.com/watercolors/"
-  },
-  oil: {
-    amazon: "https://www.amazon.com/s?k=professional+oil+paints",
-    blick: "https://www.dickblick.com/categories/oilpaints/",
-    gamblin: "https://gamblincolors.com/"
-  },
-  acrylic: {
-    amazon: "https://www.amazon.com/s?k=professional+acrylic+paints",
-    blick: "https://www.dickblick.com/categories/acrylics/",
-    golden: "https://www.goldenpaints.com/"
-  },
-  paper: {
-    amazon: "https://www.amazon.com/s?k=watercolor+paper",
-    blick: "https://www.dickblick.com/categories/paper/",
-    arches: "https://www.arches-papers.com/"
-  },
-  canvas: {
-    amazon: "https://www.amazon.com/s?k=artist+canvas",
-    blick: "https://www.dickblick.com/categories/canvas/",
-    fredrix: "https://www.fredrixartistcanvas.com/"
-  }
-};
-
-// ==========================================
-// PAINT MEDIA & BRANDS DATABASE
-// ==========================================
-
-const paintMediaBrands = {
-  "Watercolor": {
-    description: "Transparent water-based paint. Pigment bound with gum arabic.",
-    characteristics: ["Transparent", "Rewettable", "Luminous", "Paper shows through"],
-    brands: [
-      { name: "Winsor & Newton Professional", tier: "Professional", priceRange: "$$$", colorCount: 108, famous: "British heritage since 1832" },
-      { name: "Daniel Smith Extra Fine", tier: "Professional", priceRange: "$$$", colorCount: 250, famous: "PrimaTek mineral colors" },
-      { name: "Schmincke Horadam", tier: "Professional", priceRange: "$$$$", colorCount: 140, famous: "German precision" },
-      { name: "Holbein Artists'", tier: "Professional", priceRange: "$$$", colorCount: 108, famous: "Japanese quality, even flow" },
-      { name: "Cotman/Cotman", tier: "Student", priceRange: "$", colorCount: 40, famous: "Good student grade" },
-      { name: "Van Gogh", tier: "Student", priceRange: "$$", colorCount: 40, famous: "Balanced price/quality" }
-    ]
-  },
-  "Oil": {
-    description: "Pigment bound with drying oils (linseed, walnut). Traditional fine art medium.",
-    characteristics: ["Slow drying", "Rich colors", "Blendable", "Buttery texture"],
-    brands: [
-      { name: "Old Holland", tier: "Professional", priceRange: "$$$$$", colorCount: 168, famous: "Highest pigment load since 1664" },
-      { name: "Michael Harding", tier: "Professional", priceRange: "$$$$", colorCount: 100, famous: "Handmade, artist-owned" },
-      { name: "Winsor & Newton Artists'", tier: "Professional", priceRange: "$$$", colorCount: 120, famous: "Industry standard" },
-      { name: "Gamblin Artist's", tier: "Professional", priceRange: "$$$", colorCount: 90, famous: "American made, consistent" },
-      { name: "Bob Ross", tier: "Specialty", priceRange: "$$", colorCount: 14, famous: "Wet-on-wet technique" },
-      { name: "Winton", tier: "Student", priceRange: "$", colorCount: 47, famous: "Good student oil" }
-    ]
-  },
-  "Acrylic": {
-    description: "Pigment in acrylic polymer emulsion. Fast drying, water cleanup.",
-    characteristics: ["Fast drying", "Water cleanup", "Flexible when dry", "Versatile"],
-    brands: [
-      { name: "Golden Heavy Body", tier: "Professional", priceRange: "$$$", colorCount: 90, famous: "Industry standard, color mixing" },
-      { name: "Liquitex Professional", tier: "Professional", priceRange: "$$$", colorCount: 100, famous: "First acrylic paint brand 1955" },
-      { name: "Holbein Acryla", tier: "Professional", priceRange: "$$$", colorCount: 84, famous: "Buttery, oil-like feel" },
-      { name: "Golden Fluid", tier: "Professional", priceRange: "$$$", colorCount: 90, famous: "Smooth, ink-like" },
-      { name: "Liquitex Basics", tier: "Student", priceRange: "$", colorCount: 48, famous: "Best student acrylic" },
-      { name: "Amsterdam Standard", tier: "Student", priceRange: "$", colorCount: 90, famous: "Dutch quality, affordable" }
-    ]
-  },
-  "Gouache": {
-    description: "Opaque watercolor. Pigment with gum arabic and white added.",
-    characteristics: ["Opaque", "Matte finish", "Rewettable", "Velvety texture"],
-    brands: [
-      { name: "Winsor & Newton Designers'", tier: "Professional", priceRange: "$$$", colorCount: 83, famous: "Industry standard" },
-      { name: "Holbein Acryla Gouache", tier: "Professional", priceRange: "$$$", colorCount: 102, famous: "Acrylic-based, permanent" },
-      { name: "Schmincke Horadam Gouache", tier: "Professional", priceRange: "$$$$", colorCount: 48, famous: "German excellence" },
-      { name: "Himi/MIYA Gouache", tier: "Student", priceRange: "$", colorCount: 56, famous: "Popular with illustrators" }
-    ]
-  }
-};
 
 // ==========================================
 // PAINTING REFERENCES (Creative Commons)
@@ -2991,6 +2899,10 @@ function MixingCategory({ category, data, defaultOpen = false }) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const panelId = `mixing-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
+  // Keep in sync when the Expand/Collapse-all toggle changes defaultOpen
+  // after mount; manual toggles still work between expand-all changes.
+  useEffect(() => { setIsOpen(defaultOpen); }, [defaultOpen]);
+
   return (
     <div className="mb-4 sm:mb-6 print-card">
       <button
@@ -3018,29 +2930,6 @@ function MixingCategory({ category, data, defaultOpen = false }) {
           <MixRow key={i} mix={mix} />
         ))}
       </div>
-    </div>
-  );
-}
-
-// Printable Grid View
-function PrintableGrid() {
-  return (
-    <div className="space-y-8">
-      {Object.entries(mixingDatabase).map(([category, data]) => (
-        <div key={category} className="print-card page-break-inside-avoid">
-          <div className="bg-gray-800 text-white p-3 rounded-t-xl">
-            <h3 className="font-bold">{category}</h3>
-            <p className="text-xs text-gray-200">{data.description}</p>
-          </div>
-          <div className="bg-white border border-gray-200 border-t-0 rounded-b-xl p-4">
-            <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
-              {data.mixes.map((mix, i) => (
-                <MixRow key={i} mix={mix} compact />
-              ))}
-            </div>
-          </div>
-        </div>
-      ))}
     </div>
   );
 }
@@ -3374,7 +3263,7 @@ export default function ColorMixingMasterGuide() {
                 Palette Lab
               </h1>
               <p className="text-xs sm:text-sm text-gray-600">
-                Complete color mixing guide — {totalPigments} pigments • {totalMixes} recipes
+                Complete color mixing guide — {totalPigments} colors • {totalMixes} recipes
               </p>
             </div>
             <div className="flex gap-2">
@@ -3443,7 +3332,8 @@ export default function ColorMixingMasterGuide() {
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-xl font-bold text-gray-800 mb-4">All Mixing Recipes by Category</h2>
+              <h2 className="text-xl font-bold text-gray-800 mb-1">All Mixing Recipes by Category</h2>
+              <p className="text-xs sm:text-sm text-gray-500 mb-4">Result swatches are illustrative approximations, not measured mixes — actual results vary by brand, pigment load, and medium.</p>
               {Object.entries(mixingDatabase).map(([category, data], index) => (
                 <MixingCategory
                   key={category}
@@ -3624,7 +3514,7 @@ export default function ColorMixingMasterGuide() {
           <div className="space-y-4 sm:space-y-6">
             <div className="text-center mb-6 sm:mb-8 no-print">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">Colors by Brand</h2>
-              <p className="text-sm sm:text-base text-gray-500">Find exact product codes for your favorite paint brands</p>
+              <p className="text-sm sm:text-base text-gray-500">Product codes for major paint brands — codes and series change, so verify with the manufacturer before ordering</p>
             </div>
 
             {/* Brand selector */}
