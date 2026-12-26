@@ -9,7 +9,7 @@
 export const LAB_PIGMENTS = [
   { name: 'Ultramarine Blue', code: 'PB29', hex: '#4166F5' },
   { name: 'Cobalt Blue', code: 'PB28', hex: '#0047AB' },
-  { name: 'Cerulean Blue', code: 'PB35', hex: '#2A52BE' },
+  { name: 'Cerulean Blue', code: 'PB35', hex: '#007BA7' },
   { name: 'Phthalo Blue (GS)', code: 'PB15:3', hex: '#000F89' },
   { name: 'Cadmium Yellow Medium', code: 'PY37', hex: '#FFD300' },
   { name: 'Hansa Yellow Light', code: 'PY3', hex: '#FFEB3B' },

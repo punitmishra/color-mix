@@ -1,1 +1,43 @@
 @import "tailwindcss";
+
+/* Visible keyboard focus everywhere, including controls that only had
+   hover/active styling before. Mouse/touch focus stays unadorned. */
+:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Respect users who prefer reduced motion: no hover scaling, transitions,
+   or smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  /* Only the currently mounted view prints; overlays and interactive
+     canvases never belong on paper. */
+  .modal-overlay,
+  canvas {
+    display: none !important;
+  }
+}
